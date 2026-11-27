@@ -17,6 +17,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 from lxml import etree
 
@@ -283,6 +284,45 @@ class SpotColourTests(InxMixin, TestCase):
     def test_unknown_action_is_rejected(self):
         with self.assertRaises((inkex.AbortExtension, SystemExit)):
             self.run_extension("nonsense")
+
+    def test_scan_prints_one_line_of_output(self):
+        with mock.patch.object(spot_color.SpotColourExtension, "msg") as reported:
+            self.run_extension("scan")
+        wrote = [call for call in reported.call_args_list if "Wrote" in str(call)]
+        self.assertEqual(len(wrote), 1, "each run should report once, not per file")
+
+
+class RevealTests(unittest.TestCase):
+    """Opening the file manager must not leave a child process behind."""
+
+    def setUp(self):
+        self.folder = tempfile.mkdtemp(prefix="crateink-reveal-")
+        self.addCleanup(shutil.rmtree, self.folder, True)
+
+    def test_file_is_revealed_by_a_finished_subprocess(self):
+        path = os.path.join(self.folder, "spots.csv")
+        with open(path, "w", encoding="utf-8") as handle:
+            handle.write("a,b\n")
+        with mock.patch.object(svg_tools.subprocess, "run") as run:
+            with mock.patch.object(svg_tools.os, "startfile", create=True) as startfile:
+                svg_tools.reveal(path)
+        run.assert_called_once()
+        self.assertEqual(run.call_args[0][0][0], "explorer")
+        self.assertIn("/select,", run.call_args[0][0][1])
+        startfile.assert_not_called()
+
+    def test_folder_opens_without_a_subprocess(self):
+        with mock.patch.object(svg_tools.subprocess, "run") as run:
+            with mock.patch.object(svg_tools.os, "startfile", create=True) as startfile:
+                svg_tools.reveal(self.folder)
+        startfile.assert_called_once_with(self.folder)
+        run.assert_not_called()
+
+    def test_bad_path_never_raises(self):
+        with mock.patch.object(svg_tools.subprocess, "run", side_effect=OSError("no shell")):
+            with mock.patch.object(svg_tools.os, "startfile", create=True, side_effect=OSError):
+                svg_tools.reveal(os.path.join(self.folder, "missing.csv"))
+        svg_tools.reveal("")
 
 
 class ColourOfTests(unittest.TestCase):

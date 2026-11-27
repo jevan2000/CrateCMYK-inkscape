@@ -224,6 +224,12 @@ class ExportTests(InxMixin, TestCase):
         with self.assertRaises(SystemExit):
             self.run_export("--profile=%s" % os.path.join(self.folder, "nope.icc"))
 
+    def test_export_reports_one_line_of_output(self):
+        with mock.patch.object(cmyk_export.CmykExportExtension, "msg") as reported:
+            self.run_export("--tiff=true", "--pdf=false")
+        wrote = [call for call in reported.call_args_list if "Wrote" in str(call)]
+        self.assertEqual(len(wrote), 1, "each run should report once, not per file")
+
 
 class HelperTests(unittest.TestCase):
     def test_inkscape_executable_exists(self):

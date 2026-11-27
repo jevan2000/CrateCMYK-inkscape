@@ -247,26 +247,37 @@ def write_text_report(path: str, text: str) -> str:
 
 
 def reveal(path: str) -> None:
-    """Show a file or folder in the system file manager, best effort."""
+    """Show a file or folder in the system file manager, best effort.
+
+    Runs the helper to completion (Explorer hands off and returns in
+    milliseconds) instead of leaving a child process behind, which Python 3.12
+    reports as a ResourceWarning in Inkscape's message dialog.
+    """
+    if not path:
+        return
+    quiet = {
+        "check": False,
+        "timeout": 15,
+        "stdout": subprocess.DEVNULL,
+        "stderr": subprocess.DEVNULL,
+    }
     try:
+        target = os.path.normpath(path)
         if os.name == "nt":
-            if os.path.isdir(path):
-                os.startfile(path)  # noqa: S606 (intentional)
+            if os.path.isdir(target):
+                os.startfile(target)  # noqa: S606 (intentional)
             else:
-                subprocess.Popen(["explorer", "/select,", os.path.normpath(path)])
+                subprocess.run(
+                    ["explorer", "/select," + target],
+                    creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+                    **quiet,
+                )
         elif sys.platform == "darwin":
-            args = ["open"]
-            if os.path.isfile(path):
-                args.append("-R")
-            args.append(path)
-            subprocess.Popen(args)
+            command = ["open"] + (["-R"] if os.path.isfile(target) else []) + [target]
+            subprocess.run(command, **quiet)
         else:
-            subprocess.Popen(["xdg-open", path if os.path.isdir(path) else os.path.dirname(path)])
+            folder = target if os.path.isdir(target) else os.path.dirname(target)
+            subprocess.run(["xdg-open", folder], **quiet)
     except Exception:
         # Never fail an export because a file manager is missing.
         pass
-
-
-def notify_write(path: str) -> str:
-    """Inkscape shows stderr only on failure, so keep a marker line for logs."""
-    return "Wrote %s" % path

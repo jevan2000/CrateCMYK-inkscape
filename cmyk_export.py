@@ -403,8 +403,10 @@ class CmykExportExtension(inkex.EffectExtension):
                 os.remove(stage)
             shutil.rmtree(workdir, ignore_errors=True)
 
-        for path in written:
-            self.msg(svg_tools.notify_write(path))
+        self.msg(
+            "Wrote %d files to %s (report: %s)"
+            % (len(written), folder, os.path.basename(report_path))
+        )
         if self.options.open_folder:
             svg_tools.reveal(written[0] if written else folder)
 

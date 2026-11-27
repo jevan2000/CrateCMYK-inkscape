@@ -217,8 +217,10 @@ class SpotColourExtension(inkex.EffectExtension):
 
         report_path = os.path.join(folder, svg_tools.document_stem(self) + "_spots.txt")
         svg_tools.write_text_report(report_path, "\n".join(text))
-        self.msg(svg_tools.notify_write(csv_path))
-        self.msg(svg_tools.notify_write(report_path))
+        self.msg(
+            "Wrote %s and %s"
+            % (os.path.basename(csv_path), os.path.basename(report_path))
+        )
 
         if self.options.open_folder:
             svg_tools.reveal(csv_path)
