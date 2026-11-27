@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg"
+     xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+     width="100mm" height="65mm" viewBox="0 0 100 65" version="1.1">
+  <defs>
+    <linearGradient id="brandFade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#e4002b"/>
+      <stop offset="1" stop-color="#1b3f8b"/>
+    </linearGradient>
+  </defs>
+  <g inkscape:groupmode="layer" inkscape:label="Spot card">
+    <rect id="paper" x="0" y="0" width="100" height="65" style="fill:#ffffff"/>
+    <rect id="brand-block" x="0" y="0" width="38" height="65" style="fill:#e4002b"/>
+    <text id="wordmark" x="5" y="27" style="font-family:'DejaVu Sans';font-size:9px;font-weight:bold;fill:#ffffff">CRATE</text>
+    <text id="tagline" x="5" y="34" style="font-family:'DejaVu Sans';font-size:2.8px;fill:#ffffff">print proof</text>
+    <circle id="disc" cx="70" cy="22" r="11" style="fill:#1b3f8b"/>
+    <text id="caption" x="51" y="40" style="font-family:'DejaVu Sans';font-size:3px;fill:#333333">CMYK conversion preview</text>
+    <rect id="fade" x="51" y="44" width="42" height="5" style="fill:url(#brandFade)"/>
+    <rect id="accent" x="51" y="53" width="18" height="5" style="fill:#00ff00"/>
+    <rect id="outline" x="71" y="53" width="22" height="5" style="fill:none;stroke:#1b3f8b;stroke-width:0.6"/>
+  </g>
+</svg>

@@ -9,3 +9,11 @@ test-output/
 *.tif
 *.tiff
 *.log
+
+# Artefacts the extension writes next to the sample document
+sample/*_spots.csv
+sample/*_spots.txt
+sample/*_gamut.csv
+sample/*_cmyk.txt
+sample/*_cmyk.pdf
+sample/*_cmyk.tif

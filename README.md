@@ -7,6 +7,11 @@ ICC profile at export, and see which colours will move before the printer tells 
 ![Inkscape](https://img.shields.io/badge/Inkscape-1.4%2B-black)
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB)
 
+![The sample card open in Inkscape](screenshots/inkscape-canvas.png)
+
+*`sample/spot-card.svg`: two spot inks, a gradient, a stroke and text. The ink names live
+in the file, not in a layer, so they survive any editor that can open the SVG.*
+
 Two extensions, one install:
 
 | Menu | What it does |
@@ -33,6 +38,24 @@ done properly, and refuses the rest:
 What it does **not** do: CMYK editing, overprint, trapping, DeviceN separations, or a
 separation preview. Those are stated in the dialog too, so nobody trusts it further than
 it goes.
+
+## What the conversion looks like
+
+The artwork keeps its RGB values. The change happens at export, through the press profile
+you pick:
+
+![RGB versus converted](screenshots/rgb-vs-cmyk.png)
+
+The saturated green is the obvious casualty; the red and blue shift too. This is the same
+page converted to SWOP and back to sRGB, so it is what the press will print, not what
+Inkscape shows on screen.
+
+Every distinct colour gets a number so the decision is yours, not the converter's:
+
+![Gamut check](screenshots/gamut-check.png)
+
+Nothing is "fixed" automatically. If a Delta E is too high for the job, you change the ink
+or accept the shift — the extension only tells you which one it is.
 
 ## Install
 
@@ -200,8 +223,21 @@ test_cmyk_core.py       maths, table, CSV, output files
 test_spot_color.py      scan/apply/clear, round-trip through stock Inkscape
 test_cmyk_export.py     TIFF/PDF/reports, engine fallbacks
 test_cmyk_engine.py     discovery, argument building, manifest
+test_inx_parity.py      the .inx widgets and the argument parser must agree
 install.ps1             copy into an Inkscape install
+sample/spot-card.svg    the document the README images are made from
+tools/make_visuals.py   regenerate rgb-vs-cmyk.png and gamut-check.png
+screenshots/            README images
 ```
+
+The two generated images come from the real pipeline. After changing the sample or the
+colour code:
+
+```powershell
+M:\InkScape\bin\python.exe tools\make_visuals.py
+```
+
+`screenshots/inkscape-canvas.png` is a window capture, so it is refreshed by hand.
 
 ## Licence
 
