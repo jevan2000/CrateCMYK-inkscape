@@ -143,6 +143,28 @@ class SpotTableTests(unittest.TestCase):
         again = core.read_spot_table(parsed)
         self.assertEqual(again.spots["spot-1"].name, "Über Blau")
 
+    def test_namespace_is_declared_once_on_the_root(self):
+        """Tagged siblings must not each carry their own xmlns declaration."""
+        root = etree.fromstring(
+            '<svg xmlns="%s" xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"/>'
+            % SVG_NS
+        )
+        rects = [
+            etree.SubElement(root, "{%s}rect" % SVG_NS) for _ in range(3)
+        ]
+        table = core.SpotTable()
+        spot = table.add("PANTONE 185 C", "#e4002b")
+        core.write_spot_table(root, table)
+        for rect in rects:
+            core.assign_object(rect, spot.id)
+        core.tidy_namespaces(root)
+
+        text = etree.tostring(root, encoding="unicode")
+        self.assertEqual(text.count("xmlns:crateink"), 1)
+        self.assertNotIn('<rect xmlns:crateink', text)
+        self.assertIn("xmlns:crateink", text.split(">", 1)[0])
+        self.assertIn("xmlns:sodipodi", text)
+
     def test_ensure_for_hex_is_idempotent(self):
         table = core.SpotTable()
         first = table.ensure_for_hex("#e4002b")

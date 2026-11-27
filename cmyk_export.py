@@ -57,6 +57,8 @@ class CmykExportExtension(inkex.EffectExtension):
     """Convert the page to CMYK TIFF and/or PDF through an ICC profile."""
 
     def add_arguments(self, parser):
+        # Inkscape passes the selected notebook page as --tab=<page>.
+        parser.add_argument("--tab", default="", help="Selected notebook page (ignored)")
         parser.add_argument("--folder", type=str, default="")
         parser.add_argument("--basename", type=str, default="")
         parser.add_argument("--dpi", type=float, default=300.0)

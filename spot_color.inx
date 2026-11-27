@@ -11,7 +11,7 @@
                 <option value="clear">Remove spot data</option>
             </param>
             <param name="folder" type="path" mode="folder" gui-text="Report folder (blank: next to the document)"></param>
-            <param name="csv_file" type="path" mode="file" gui-text="Spot table CSV (blank: automatic)"></param>
+            <param name="csv-file" type="path" mode="file" gui-text="Spot table CSV (blank: automatic)"></param>
             <param name="overrides" type="string" gui-text="Name overrides (#hex = NAME; separate with ;)"></param>
             <param name="profile" type="path" mode="file" gui-text="Press ICC profile (blank: first CMYK profile found)"></param>
             <param name="intent" type="optiongroup" appearance="combo" gui-text="Rendering intent">
@@ -21,7 +21,7 @@
                 <option value="absolute">Absolute colorimetric</option>
             </param>
             <param name="threshold" type="float" min="0" max="40" gui-text="Flag colours above Delta E">6</param>
-            <param name="open_folder" type="bool" gui-text="Show the report when finished">true</param>
+            <param name="open-folder" type="bool" gui-text="Show the report when finished">true</param>
         </page>
         <page name="help_page" gui-text="How this works">
             <label appearance="header">The workflow</label>

@@ -37,6 +37,9 @@ class SpotColourExtension(inkex.EffectExtension):
     """Assign spot names to the document's solid colours."""
 
     def add_arguments(self, parser):
+        # Inkscape passes the selected notebook page as --tab=<page>. Every
+        # shipped extension declares it; without this line the GUI never runs.
+        parser.add_argument("--tab", default="", help="Selected notebook page (ignored)")
         parser.add_argument(
             "--action",
             type=str,

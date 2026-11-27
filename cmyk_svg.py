@@ -166,6 +166,7 @@ def apply_spots_to_objects(
         elif core.ATTR_SPOT in element.attrib:
             # The colour changed since the last run: drop the stale reference.
             del element.attrib[core.ATTR_SPOT]
+    core.tidy_namespaces(svg)
     return tagged
 
 

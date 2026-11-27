@@ -515,6 +515,26 @@ def read_spot_table(root: etree._Element) -> SpotTable:
     return table
 
 
+def tidy_namespaces(root: etree._Element) -> None:
+    """Declare the crateink prefix on the root and drop duplicate declarations.
+
+    lxml writes a namespace declaration on every sibling that uses it unless an
+    ancestor declares it first, which would put ``xmlns:crateink`` on every
+    tagged object. Moving it to the root keeps real documents readable. Other
+    prefixes are kept even when currently unused, because Inkscape expects
+    ``sodipodi``/``inkscape`` to survive a round trip.
+    """
+    try:
+        etree.cleanup_namespaces(
+            root,
+            top_nsmap={PREFIX: NS},
+            keep_ns_prefixes=[prefix for prefix in root.nsmap if prefix],
+        )
+    except (AttributeError, TypeError, ValueError):
+        # Serialisation will still be valid, just noisier.
+        pass
+
+
 def write_spot_table(root: etree._Element, table: SpotTable) -> etree._Element:
     """Create or replace the table element inside ``root``."""
     element = root.find(TABLE_TAG)
@@ -526,6 +546,7 @@ def write_spot_table(root: etree._Element, table: SpotTable) -> etree._Element:
     element.set("version", TABLE_VERSION)
     for spot in table:
         element.append(spot.to_element())
+    tidy_namespaces(root)
     return element
 
 
@@ -537,6 +558,7 @@ def remove_spot_table(root: etree._Element) -> None:
     for node in list(root.iter()):
         if ATTR_SPOT in node.attrib:
             del node.attrib[ATTR_SPOT]
+    tidy_namespaces(root)
 
 
 def objects_for_spot(root: etree._Element, spot_id: str) -> List[etree._Element]:
