@@ -206,7 +206,12 @@ def resolve_folder(extension: inkex.InkscapeExtension, chosen: str) -> str:
     """Honour an explicit folder, otherwise fall back to the document's own."""
     if chosen:
         folder = os.path.abspath(os.path.expanduser(os.path.expandvars(chosen)))
-        os.makedirs(folder, exist_ok=True)
+        try:
+            os.makedirs(folder, exist_ok=True)
+        except OSError as error:
+            raise core.ColorToolError(
+                "Cannot write to the output folder:\n%s\n\n%s" % (folder, error)
+            )
         return folder
     return document_folder(extension)
 

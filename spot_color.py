@@ -130,17 +130,20 @@ class SpotColourExtension(inkex.EffectExtension):
             self.report("Spot colour data", "Removed the spot table and every object reference.")
             return
 
-        folder = svg_tools.resolve_folder(self, self.options.folder)
+        try:
+            folder = svg_tools.resolve_folder(self, self.options.folder)
+        except core.ColorToolError as error:
+            raise inkex.AbortExtension(str(error))
         scan = svg_tools.scan_colours(self.svg)
         table = core.read_spot_table(self.svg)
 
         if action == "apply":
             try:
-                changes = self.apply_names(table, required=True)
+                changes = self.apply_names(table, required=True, folder=folder)
             except core.ColorToolError as error:
                 raise inkex.AbortExtension(str(error))
         else:
-            changes = self.apply_names(table, required=False)
+            changes = self.apply_names(table, required=False, folder=folder)
             added = svg_tools.refresh_table_from_scan(table, scan)
             changes.append(
                 "%d new colour%s added"
@@ -217,14 +220,15 @@ class SpotColourExtension(inkex.EffectExtension):
         if self.options.open_folder:
             svg_tools.reveal(csv_path)
 
-    def apply_names(self, table: core.SpotTable, required: bool) -> List[str]:
+    def apply_names(
+        self, table: core.SpotTable, required: bool, folder: str
+    ) -> List[str]:
         """Update the table from the CSV written by an earlier scan.
 
         ``required`` is true for the explicit *apply* action (a missing file is
         an error) and false while scanning, where picking up names someone has
         already typed into the CSV is a convenience.
         """
-        folder = svg_tools.resolve_folder(self, self.options.folder)
         csv_path = self.csv_path(folder)
         if not os.path.isfile(csv_path):
             if required:
@@ -270,7 +274,11 @@ class SpotColourExtension(inkex.EffectExtension):
 
     def report(self, title: str, message: str) -> None:
         """Say something to the user without failing the run."""
-        folder = svg_tools.resolve_folder(self, self.options.folder)
+        try:
+            folder = svg_tools.resolve_folder(self, self.options.folder)
+        except core.ColorToolError:
+            self.msg(message)
+            return
         path = os.path.join(folder, svg_tools.document_stem(self) + "_spots.txt")
         svg_tools.write_text_report(path, "%s\n\n%s" % (title, message))
         self.msg(message)

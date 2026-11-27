@@ -13,7 +13,7 @@ Inkscape and then converts through a real ICC profile:
   its object count and the Delta E it will shift by on press.
 
 It never edits the artwork's colours.  Getting a CMYK document mode into
-Inkscape is not possible; preteding otherwise would be worse than the gap.
+Inkscape is not possible; pretending otherwise would be worse than the gap.
 
 This program is free software; you can redistribute it and/or modify it under
 the terms of the GNU General Public License version 3, or (at your option) any
@@ -139,20 +139,30 @@ class CmykExportExtension(inkex.EffectExtension):
         """Write the current document to a temp SVG next to the original.
 
         Staying in the document's own folder matters: linked images use
-        relative paths, and a temp directory elsewhere would break them.
+        relative paths, and a temp directory elsewhere would break them.  If
+        that folder is not writable, fall back to a temp dir rather than fail.
         """
-        folder = self.document_folder_for_render()
-        stem = svg_tools.document_stem(self)
-        path = os.path.join(folder, ".crateink-%s-%s.svg" % (stem, uuid.uuid4().hex[:8]))
         from lxml import etree
 
-        with open(path, "wb") as handle:
-            handle.write(
-                etree.tostring(
-                    self.svg, xml_declaration=True, encoding="utf-8", pretty_print=False
+        payload = etree.tostring(
+            self.svg, xml_declaration=True, encoding="utf-8", pretty_print=False
+        )
+        stem = svg_tools.document_stem(self)
+        for folder in (self.document_folder_for_render(), None):
+            try:
+                if folder is None:
+                    folder = tempfile.mkdtemp(prefix="crateink-stage-")
+                path = os.path.join(
+                    folder, ".crateink-%s-%s.svg" % (stem, uuid.uuid4().hex[:8])
                 )
-            )
-        return path
+                with open(path, "wb") as handle:
+                    handle.write(payload)
+                return path
+            except OSError:
+                continue
+        raise core.ColorToolError(
+            "Could not write a temporary copy of the document to render it."
+        )
 
     def document_folder_for_render(self) -> str:
         path = self.document_path() or ""
