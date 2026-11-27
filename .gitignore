@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+dist/
+build/
+# Local test output, never committed
+test-output/
+*.tif
+*.tiff
+*.log

@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "notes": "Pinned colour engines. sha256 is verified before anything is installed; url and hash must be updated together.",
+  "engines": {
+    "windows-x64": {
+      "name": "Ghostscript 10.08.0 (64-bit)",
+      "version": "10.08.0",
+      "url": "https://github.com/ArtifexSoftware/ghostpdl-downloads/releases/download/gs10080/gs10080w64.exe",
+      "sha256": "52a91b8bf09298788d7a57b9206127026c23eacd75405f0a131e26dc381dce50",
+      "size": 65093120,
+      "kind": "nsis",
+      "license": "AGPL-3.0-or-later",
+      "source": "https://github.com/ArtifexSoftware/ghostpdl-downloads"
+    }
+  }
+}

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<inkscape-extension xmlns="http://www.inkscape.org/namespace/inkscape/extension">
+    <name>CMYK Export</name>
+    <id>com.hermes.cmyk_export</id>
+    <param name="tab" type="notebook">
+        <page name="output_page" gui-text="Output">
+            <label appearance="header">Colour-managed CMYK output</label>
+            <param name="folder" type="path" mode="folder" gui-text="Output folder (blank: next to the document)"></param>
+            <param name="basename" type="string" gui-text="File name (blank: document name)"></param>
+            <param name="tiff" type="bool" gui-text="Write CMYK TIFF">true</param>
+            <param name="pdf" type="bool" gui-text="Write CMYK PDF">true</param>
+            <param name="pdf-mode" type="optiongroup" appearance="combo" gui-text="PDF mode">
+                <option value="auto">Auto: vector CMYK, flattened if no engine</option>
+                <option value="vector">Vector CMYK only (needs Ghostscript)</option>
+                <option value="flattened">Flattened CMYK (no engine needed)</option>
+            </param>
+            <param name="dpi" type="float" min="72" max="1200" gui-text="Raster resolution (dpi)">300</param>
+            <param name="pdf-x" type="bool" gui-text="PDF/X-1a output intent">false</param>
+            <param name="open-folder" type="bool" gui-text="Show the export when finished">true</param>
+        </page>
+        <page name="colour_page" gui-text="Colour">
+            <param name="profile" type="path" mode="file" gui-text="CMYK ICC profile (blank: first profile found)"></param>
+            <param name="intent" type="optiongroup" appearance="combo" gui-text="Rendering intent">
+                <option value="relative">Relative colorimetric</option>
+                <option value="perceptual">Perceptual</option>
+                <option value="saturation">Saturation</option>
+                <option value="absolute">Absolute colorimetric</option>
+            </param>
+            <param name="bpc" type="bool" gui-text="Black point compensation">true</param>
+            <label appearance="header">Colour engine</label>
+            <label>A vector CMYK PDF has to be converted by Ghostscript; Inkscape's own PDF export is RGB only. Leave the engine field blank to use a system install or one downloaded earlier.</label>
+            <param name="engine" type="path" mode="file" gui-text="Ghostscript executable (blank: find automatically)"></param>
+            <param name="install-engine" type="bool" gui-text="Download the verified engine automatically if missing">true</param>
+        </page>
+        <page name="report_page" gui-text="Report">
+            <param name="threshold" type="float" min="0" max="40" gui-text="Flag colours above Delta E">6</param>
+            <param name="warnings-layer" type="bool" gui-text="Add a warnings layer beside the page">false</param>
+            <label>The warnings layer lists each problem colour with its Delta E and CMYK target. It sits outside the page area, so it never reaches the export; delete the layer when you are done.</label>
+        </page>
+        <page name="limits_page" gui-text="Limits">
+            <label appearance="header">What this does</label>
+            <label>Renders the page with Inkscape, converts it through your ICC profile with lcms2, and writes CMYK TIFF plus CMYK PDF.</label>
+            <label appearance="header">What this cannot do</label>
+            <label>There is no CMYK document mode. The SVG stays RGB; conversion happens only at export.</label>
+            <label>Spot colours are a naming convention, not a plate system. This extension writes no DeviceN or Separation plates.</label>
+            <label>No overprint and no trapping. Those need a real RIP or a page-layout application.</label>
+            <label>Proofing on screen is approximate. Always proof the exported PDF with the printer's RIP.</label>
+            <label appearance="header">Transparency</label>
+            <label>CMYK has no alpha channel, so transparency is flattened onto white paper at export time. A flattened PDF loses vector text; the report says when that happened.</label>
+        </page>
+    </param>
+    <effect needs-live-preview="false">
+        <object-type>all</object-type>
+        <effects-menu>
+            <submenu name="Export"/>
+        </effects-menu>
+    </effect>
+    <script>
+        <command location="inx" interpreter="python">cmyk_export.py</command>
+    </script>
+</inkscape-extension>

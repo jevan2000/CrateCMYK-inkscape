@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<inkscape-extension xmlns="http://www.inkscape.org/namespace/inkscape/extension">
+    <name>Spot Colours</name>
+    <id>com.hermes.spot_color</id>
+    <param name="tab" type="notebook">
+        <page name="spot_page" gui-text="Spot colours">
+            <label appearance="header">Name and track spot colours</label>
+            <param name="action" type="optiongroup" appearance="combo" gui-text="Action">
+                <option value="scan">Scan and build the table</option>
+                <option value="apply">Apply names from the CSV</option>
+                <option value="clear">Remove spot data</option>
+            </param>
+            <param name="folder" type="path" mode="folder" gui-text="Report folder (blank: next to the document)"></param>
+            <param name="csv_file" type="path" mode="file" gui-text="Spot table CSV (blank: automatic)"></param>
+            <param name="overrides" type="string" gui-text="Name overrides (#hex = NAME; separate with ;)"></param>
+            <param name="profile" type="path" mode="file" gui-text="Press ICC profile (blank: first CMYK profile found)"></param>
+            <param name="intent" type="optiongroup" appearance="combo" gui-text="Rendering intent">
+                <option value="relative">Relative colorimetric</option>
+                <option value="perceptual">Perceptual</option>
+                <option value="saturation">Saturation</option>
+                <option value="absolute">Absolute colorimetric</option>
+            </param>
+            <param name="threshold" type="float" min="0" max="40" gui-text="Flag colours above Delta E">6</param>
+            <param name="open_folder" type="bool" gui-text="Show the report when finished">true</param>
+        </page>
+        <page name="help_page" gui-text="How this works">
+            <label appearance="header">The workflow</label>
+            <label>1. Pick "Scan and build the table" and press Apply. The extension writes a spot table into the document and a CSV next to it, listing every solid colour with its object count and CMYK target.</label>
+            <label>2. Open the CSV in Excel or Calc and type the real names, for example PANTONE 185 C. Do not change the spot_id or hex columns.</label>
+            <label>3. Pick "Apply names from the CSV" and press Apply. The names are stored in the document and travel with it.</label>
+            <label>Use the overrides field for a quick one-off rename without leaving Inkscape: #e4002b = PANTONE 185 C; #00ff00 = Spot Green</label>
+            <label appearance="header">What this is not</label>
+            <label>Spot colours are a naming convention, not a plate system. Inkscape has no CMYK document mode and no separation output.</label>
+            <label>Gradients, patterns and images cannot carry a spot name; they are listed in the report so nothing is silently skipped.</label>
+            <label>The CMYK target column is a preview computed through your ICC profile. It does not change the document's colours.</label>
+            <label appearance="header">Files written</label>
+            <label>document_spots.csv - the editable spot table</label>
+            <label>document_spots.txt - a readable report: counts, out-of-gamut colours, coverage gaps</label>
+        </page>
+    </param>
+    <effect needs-live-preview="false">
+        <object-type>all</object-type>
+        <effects-menu>
+            <submenu name="Color"/>
+        </effects-menu>
+    </effect>
+    <script>
+        <command location="inx" interpreter="python">spot_color.py</command>
+    </script>
+</inkscape-extension>
